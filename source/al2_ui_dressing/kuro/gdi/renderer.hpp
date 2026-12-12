@@ -85,7 +85,6 @@ namespace apn::dark::kuro::gdi
 			{
 				// ウィンドウを取得します。
 				auto hwnd = pair.first;
-				MY_TRACE_HWND(hwnd);
 
 				// レンダラーを取得します。
 				const auto& renderer = pair.second;
