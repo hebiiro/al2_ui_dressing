@@ -4,6 +4,16 @@ namespace apn::dark::kuro::gdi
 {
 	struct dialog_renderer_t : renderer_nc_t
 	{
+		//
+		// on_ctl_color()の引数のブラシです。
+		//
+		HBRUSH org_brush = {};
+
+		//
+		// on_ctl_color()で返すブラシです。
+		//
+		HBRUSH my_brush = {};
+
 #if 0 // テスト用コードです。
 		virtual LRESULT on_subclass_proc(HWND hwnd, UINT message, WPARAM w_param, LPARAM l_param) override
 		{
@@ -16,7 +26,11 @@ namespace apn::dark::kuro::gdi
 		{
 			MY_TRACE_FUNC("{/hex}, {/hex}, {/hex}, {/hex}, {/hex}", hwnd, message, dc, control, brush);
 
-			return get_dialog_brush(hwnd, message, dc, control, brush);
+			// ブラシを記憶しておきます。
+			org_brush = brush;
+
+			// 独自ブラシも記憶しておきます。
+			return my_brush = get_dialog_brush(hwnd, message, dc, control, brush);
 		}
 
 		virtual BOOL on_rectangle(message_state_t* current_state, HDC dc, int left, int top, int right, int bottom) override
@@ -59,6 +73,9 @@ namespace apn::dark::kuro::gdi
 		virtual BOOL on_fill_rect(message_state_t* current_state, HDC dc, LPCRECT rc, HBRUSH brush) override
 		{
 			MY_TRACE_FUNC("{/hex}, ({/}), {/hex}", dc, safe_string(rc), brush);
+
+			// on_ctl_color()のブラシの場合は独自ブラシに置き換えます。
+			if (brush == org_brush) brush = my_brush;
 
 			return hive.orig.FillRect(dc, rc, brush);
 		}
